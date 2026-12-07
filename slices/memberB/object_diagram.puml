@@ -1,0 +1,28 @@
+@startuml E_object
+
+object "admin : StudyAdministrator" as admin
+object "db : Database"               as db
+object "auth : AuthService"          as auth
+object "reg : CourseRegistry"        as reg
+object "school : School"             as school
+
+object "c1 : Course" as c1 {
+  id        = "C1"
+  teacherId = null
+  status    = SUSPENDED
+}
+object "c2 : Course" as c2 {
+  id        = "C2"
+  teacherId = null
+  status    = SUSPENDED
+}
+
+admin  --> db     : db
+admin  --> auth   : auth
+admin  --> reg    : registry
+auth   --> school : school
+
+db --> c1 : courses["C1"]
+db --> c2 : courses["C2"]
+
+@enduml

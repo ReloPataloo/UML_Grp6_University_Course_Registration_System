@@ -1,0 +1,107 @@
+USE CASE 3 :
+
+Actor goal: Study Administrator ensures the departing Teacher loses access, the profile is deleted once quit, affected courses are suspended, and a replacement Teacher is assigned and authorised.
+Actors  : Teacher & Study Administrator
+
+A teacher wants to leave the school, the study administrator must delete their profile once they quit.
+The teacher informs the study administrator that will revoke access to the Teacher's space by dropping the ID authentication and uploading the database.
+The study administrator will afterwards update the courses information : suspend some courses while searching another teacher that will replace the previous one.
+Once they found a new teacher, the study administrator upload the course informations and gives access to the new teacher. In order to do that,  the study administrator will update uni to give auth to the new teacher.
+
+Trigger: Departing Teacher informs the Study Administrator of the quit and requests access revocation.
+System boundary: School course-administration system, teacher-profile databas
+
+Preconditions:
+1. Departing Teacher exists in the profile and authentication systems.
+2. Study Administrator is authorised.
+3. Quit is notified and affected courses can be identified.
+
+Main success scenario:
+1. Departing Teacher informs Study Administrator of the quit and access-revocation request.
+2. Study Administrator confirms quit details date with approver.
+3. Study Administrator revokes access by dropping the Teacher’s ID authentication and uploading the updated authentication database.
+4. System confirms access is revoked.
+5. Study Administrator suspends affected courses
+6. Study Administrator finds and confirms an approved replacement Teacher.
+7. Study Administrator uploads/updates course information with the new assignment.
+8. System confirms new access.
+9. Once quit is effective, Study Administrator deletes the departing Teacher’s profile and records the audit trail.
+
+Alternative/failure scenarios:
+- 2a. Quit not confirmed: UC ends pending confirmation; no permanent revocation/deletion.
+- 3a. Access revocation fails: Escalate to IT; temporarily disable account if possible; do not delete profile.
+- 6a. No replacement found: Courses remain suspended; escalate to department head.
+- 8a. UNI access update fails: Escalate to IT; assignment marked “access pending.”
+
+Success postconditions:
+1. The departing Teacher’s ID authentication is removed/disabled and the Teacher’s space is inaccessible.
+2. The departing Teacher’s profile is deleted or soft-deleted according to retention policy once the quit is effective.
+3. Affected courses are suspended or reassigned; no active course is left without an authorised Teacher.
+4. The replacement Teacher’s course information is uploaded and UNI authentication/access is granted and confirmed.
+5. An audit trail exists and relevant stakeholders are notified.
+
+Failure postconditions:
+1. Access revocation, profile deletion, course suspension/reassignment, or new-Teacher authorisation may be incomplete.
+2. The affected account is temporarily disabled.
+3. Courses remain suspended or marked inconsistent.
+
+Invariants or rules:
+1. Only an authorised Study Administrator may revoke/grant access, update course information, or delete/deactivate teacher profiles.
+2. A Teacher profile must not be deleted before quit is confirmed/effective.
+3. A course must not remain active without an approved, authorised Teacher; if no replacement exists, it must be suspended.
+5. A new Teacher must have a valid UNI identity and approval before access is granted.
+
+Assumption :
+- “Dropping the ID authentication” means removing/disabling the Teacher’s authentication credential in the authentication database/UNI.
+- HR or an authorised approver confirms the quit and effective date.
+
+Open question :
+- Should access be revoked immediately on notice, or only on the quit effective date?
+- What happens to course materials, grades, and in-progress assessments during suspension?
+
+-------------------------------------------------------------------
+
+USE CASE 4 :
+
+Actor goal: Student enrolls in a course without timetable conflict
+Actors : Student & Study Administrator  
+
+A student enrolls a course. The planning service will check if there arren't any conflict with other enrolled courses.
+If there is no conflict, the student is, according to the capacity, added to the list of enrolled students.
+If there is a conflict with another course, the enrollment won't happend. The planning service will notify the user that there is a conflict.
+
+Trigger: Student requests enrollment in a course
+System boundary: School course-administration system, student-profile databas
+
+Preconditions:
+1. Student is authenticated and eligible to enroll.
+2. Requested course exists and enrollment is open.
+3. Student’s current enrolled courses are known to the Planning Service.
+
+Main success scenario:
+1. Student requests enrollment in a course.
+2. Planning Service checks for timetable conflict with the Student’s other enrolled courses.
+3. No conflict is found; Planning Service checks course capacity.
+4. Capacity is available; Student is added to the list of enrolled students.
+5. System confirms enrollment and notifies the Student.
+
+Alternative/failure scenarios:
+- 2a. Conflict found: Planning Service does not enroll the Student and notifies the Student of the conflict; UC ends in failure.
+- 3a. Course full: Planning Service does not enroll the Student and notifies the Student that capacity is full; UC ends in failure.
+
+Success postconditions:
+1. Student is enrolled in the requested course.
+2. No timetable conflict exists and capacity is not exceeded.
+3. Enrollment change is recorded and Student is notified.
+
+Failure postconditions:
+1. Student is not enrolled in the requested course.
+2. Conflict/capacity failure is notified and logged.
+
+Invariants or rules:
+1. A Student must not be enrolled in two conflicting courses.
+2. Course capacity must not be exceeded.
+3. Only the Study Administrator performs course replacement changes.
+
+Assumptions : “Capacity” means maximum number of enrolled students.
+Open questions : Is there a waitlist when a course is full?

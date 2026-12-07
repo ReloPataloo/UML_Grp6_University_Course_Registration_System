@@ -1,0 +1,29 @@
+@startuml D_communication
+skinparam linetype ortho
+skinparam nodesep 150
+skinparam ranksep 170
+skinparam ArrowFontSize 11
+
+object " :Teacher\n"                    as T
+object "admin : StudyAdministrator\n"   as A
+object "auth : AuthService\n"          as AU
+object "db : Database\n"               as DB
+object "c : Course\n"                   as C
+
+T  --> A  : 1: informQuit(id)\n[profileExists]
+A  --> AU : 2: dropAuthentication(id)
+
+
+A  --> DB : 3: uploadDatabase()
+
+
+A  --> C  : 8: [candidate!=null] assignTeacher(candidate.id)
+
+
+A  --> DB : 9: [candidate!=null] uploadCourseInfo(courseId, candidate.id)
+
+
+A  --> AU : 10: [candidate!=null] grantAuthentication(candidate.id, TEACHER)
+
+
+@enduml

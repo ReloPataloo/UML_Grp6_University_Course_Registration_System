@@ -1,0 +1,63 @@
+@startuml C_sequence
+
+actor        " : Teacher"                as T
+participant  "admin : StudyAdministrator" as Admin
+participant  "auth : AuthService"        as Auth
+participant  "db : Database"             as DB
+participant  "c : Course (each)"         as C
+participant  "reg : CourseRegistry"      as Reg
+participant  "school : School"           as School
+
+T -> Admin : 1: informQuit(id)
+activate Admin
+
+Admin -> Auth : 2: dropAuthentication(id)
+Auth --> Admin : ok
+
+Admin -> DB : 3: uploadDatabase()
+DB --> Admin : ok
+
+alt [has ACTIVE courses]
+  Admin -> DB : 4: deleteProfile(id)
+  DB  --> Admin : err(ACTIVE_COURSES)
+
+  loop for each Course with teacherId = id
+    Admin -> C : 5: suspend()
+    C     --> Admin : ok
+  end
+
+  Admin -> DB : 6: deleteProfile(id)
+  DB  --> Admin : ok
+else [no ACTIVE courses]
+  Admin -> DB : 4': deleteProfile(id)
+  DB  --> Admin : ok
+end
+
+loop until replacement found OR exhausted
+  Admin -> Reg : 7: searchReplacement(spec)
+  Reg   --> Admin : candidate : Teacher | null
+end
+
+alt candidate found
+  Admin -> C  : 8: assignTeacher(candidate.id)
+  C     --> Admin : ok
+
+  Admin -> DB : 9: uploadCourseInfo(courseId, candidate.id)
+  DB  --> Admin : ok
+
+  Admin -> Auth : 10: grantAuthentication(candidate.id, "TEACHER")
+  activate Auth
+    Auth -> School : 10.1: updateUni(candidate.id, "TEACHER")
+    School --> Auth : ok
+  Auth --> Admin : ok
+  deactivate Auth
+
+else candidate not found
+  note right of Admin
+    No replacement found.
+    Courses remain SUSPENDED; no grant is issued.
+  end note
+end
+
+deactivate Admin
+@enduml

@@ -1,0 +1,80 @@
+@startuml B_class
+
+class Teacher {
+  - id : String
+  - name : String
+  - active : boolean
+  + getId() : String
+  + getName() : String
+  + isActive() : boolean
+  + deactivate() : void
+}
+
+class TeacherProfile {
+  - teacherId : String
+  - rowVersion : int
+}
+
+class StudyAdministrator {
+  + processResignation(teacherId : String) : void
+  + replaceTeacher(courseId : String, spec : String) : boolean
+}
+
+class AuthService {
+  - authenticated : Set<String>
+  + dropAuthentication(id : String) : void
+  + grantAuthentication(id : String, role : String) : void
+  + isAuthenticated(id : String) : boolean
+}
+
+class School {
+  - roles : Map<String,String>
+  + updateUni(id : String, role : String) : void
+  + getRole(id : String) : String
+}
+
+class Database {
+  - profiles : Map<String,Teacher>
+  - courses  : Map<String,Course>
+  + addProfile(t : Teacher) : void
+  + addCourse(c : Course) : void
+  + getProfile(id : String) : Teacher
+  + getCourse(id : String) : Course
+  + coursesOf(teacherId : String) : List<Course>
+  + uploadDatabase() : void
+  + deleteProfile(id : String) : void
+  + uploadCourseInfo(c : Course) : void
+}
+
+class Course {
+  - id : String
+  - teacherId : String
+  - status : Status{ACTIVE,SUSPENDED}
+  + getId() : String
+  + getTeacherId() : String
+  + getStatus() : Status
+  + suspend() : void
+  + assignTeacher(newId : String) : void
+}
+
+class CourseRegistry {
+  - available : List<Teacher>
+  + register(t : Teacher) : void
+  + searchReplacement(spec : String) : Teacher
+}
+
+Teacher "1" -- "0..*" Course : owns >
+Teacher "1" -- "1"     TeacherProfile
+Database "1" o-- "0..*" TeacherProfile : stores
+Database "1" o-- "0..*" Course : stores
+CourseRegistry "1" o-- "0..*" Teacher : available
+
+StudyAdministrator --> AuthService
+StudyAdministrator --> Database
+StudyAdministrator --> CourseRegistry
+StudyAdministrator ..> Course : suspend / assignTeacher
+
+AuthService --> School : updateUni
+
+
+@enduml
