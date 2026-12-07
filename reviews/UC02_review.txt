@@ -1,0 +1,45 @@
+# UC-02 Cross-View Consistency Review
+
+## Deep slice reviewed
+
+Student registers for a selected course offering, from browsing available
+offerings through the registration result.
+
+## Views checked
+
+- `UC02.txt` — actor goal, preconditions, main success scenario, alternatives,
+  rules, and postconditions.
+- `UC02_sequence.puml` and `UC02_communication.puml` — messages and guarded
+  outcomes for the registration flow.
+- `UC02_Object.puml` — example object state after successful enrolment.
+- `UC02.java` — class relationships, `register` operation, and result branches.
+
+## Cross-view consistency decision
+
+**No change needed.**
+
+The checked views describe the same core flow: the student browses and selects
+an offering, confirms registration, and the system rejects duplicate
+enrolments or unmet requirements. When requirements are met, the records
+operation rechecks capacity and registration-period status while creating the
+enrolment and reserving a seat atomically. The sequence and communication
+diagrams show the full, closed-period, and successful outcomes; the Java
+`RegistrationResult` represents those outcomes. The UC precondition that the
+registration period is open describes the start of the use case; the later
+closed-period result is a commit-time guard if the period closes before the
+registration is committed.
+
+The object diagram represents the successful postcondition: an enrolment links
+the student to the offering and a seat is reserved. Its example capacity values
+are internally consistent (`25` enrolled + `5` available = `30` capacity).
+The Java `Student`, `CourseOffering`, and `Enrolment` fields express the same
+relationships and state.
+
+No model changes were made as part of this review.
+
+## Evidence limitation
+
+`UC02.java` remains a structural sketch: records and identity services are
+interfaces and dependencies are not instantiated. This is a static
+cross-view consistency review, not an executable test of registration
+behavior.
