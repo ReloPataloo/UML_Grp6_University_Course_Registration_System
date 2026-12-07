@@ -1,0 +1,75 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor Student
+actor Teacher
+actor "Study Administrator" as Admin
+actor "University Identity Service" as Identity <<external>>
+
+rectangle "University Course Registration System" {
+  usecase "Browse course catalog" as UC_Browse
+  usecase "View course details" as UC_Details
+  usecase "Enrol in course" as UC_Enrol
+  usecase "Check course capacity" as UC_Capacity
+  usecase "Check prerequisites" as UC_Prerequisites
+  usecase "Check programme rules" as UC_ProgrammeRules
+  usecase "View current enrolments" as UC_ViewEnrolments
+  usecase "Withdraw from course" as UC_Withdraw
+  usecase "Check withdrawal eligibility" as UC_WithdrawalCheck
+  usecase "Submit exceptional enrolment request" as UC_ExceptionRequest
+
+  usecase "View enrolled students" as UC_ViewStudents
+  usecase "Publish course information" as UC_PublishInfo
+
+  usecase "Manage courses" as UC_ManageCourses
+  usecase "Manage enrolment periods" as UC_ManagePeriods
+  usecase "Review exceptional enrolment requests" as UC_ReviewExceptions
+
+  usecase "Authenticate user" as UC_Authenticate
+}
+
+Student --> UC_Browse
+Student --> UC_Details
+Student --> UC_Enrol
+Student --> UC_ViewEnrolments
+Student --> UC_Withdraw
+Student --> UC_ExceptionRequest
+
+Teacher --> UC_ViewStudents
+Teacher --> UC_PublishInfo
+
+Admin --> UC_ManageCourses
+Admin --> UC_ManagePeriods
+Admin --> UC_ReviewExceptions
+
+Identity --> UC_Authenticate
+
+UC_Enrol ..> UC_Capacity : <<include>>
+UC_Enrol ..> UC_Prerequisites : <<include>>
+UC_Enrol ..> UC_ProgrammeRules : <<include>>
+UC_Withdraw ..> UC_WithdrawalCheck : <<include>>
+
+UC_Enrol ..> UC_Authenticate : <<include>>
+UC_ViewEnrolments ..> UC_Authenticate : <<include>>
+UC_Withdraw ..> UC_Authenticate : <<include>>
+UC_ExceptionRequest ..> UC_Authenticate : <<include>>
+UC_ViewStudents ..> UC_Authenticate : <<include>>
+UC_PublishInfo ..> UC_Authenticate : <<include>>
+UC_ManageCourses ..> UC_Authenticate : <<include>>
+UC_ManagePeriods ..> UC_Authenticate : <<include>>
+UC_ReviewExceptions ..> UC_Authenticate : <<include>>
+
+note right of UC_WithdrawalCheck
+  Withdrawal is allowed only when
+  the applicable course and
+  enrolment-period rules permit it.
+end note
+
+note right of UC_ReviewExceptions
+  The administrator records an
+  exceptional enrolment decision.
+end note
+
+@enduml
