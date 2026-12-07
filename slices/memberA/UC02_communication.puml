@@ -1,0 +1,53 @@
+@startuml
+title Student Course Registration - Communication Diagram
+left to right direction
+
+
+object "Student" as Student
+object "Registration Portal" as Portal
+object "Course Registration Service" as Registration
+object "Eligibility Checker" as Eligibility
+object "Course and Enrolment Records" as Records
+
+note top of Student
+  Precondition: The student's identity has been verified by the
+  external University Identity Service before this use case begins.
+end note
+
+Student --> Portal : 1: Browse available courses for current semester
+Portal --> Records : 1.1: Find available course offerings
+Records --> Portal : 1.2: Return available offerings
+Portal --> Student : 1.3: Show available courses
+
+Student --> Portal : 2: Select course offering
+Portal --> Records : 2.1: Get course details and registration information
+Records --> Portal : 2.2: Return details, capacity, prerequisites,\nand programme rules
+Portal --> Student : 2.3: Show course details and requirements
+
+Student --> Portal : 3: Confirm registration request
+Portal --> Registration : 3.1: Register(student, offering)
+Registration --> Records : 3.2: Check for existing enrolment
+
+Records --> Registration : 3.3a [already enrolled]: Existing enrolment found
+Registration --> Portal : 3.4a [already enrolled]: Reject as duplicate
+Portal --> Student : 3.5a [already enrolled]: Show duplicate-enrolment message
+
+Registration --> Eligibility : 3.3b [not already enrolled]: Check prerequisites and programme rules
+Eligibility --> Records : 3.4b: Get student programme and prerequisite data
+Records --> Eligibility : 3.5b: Return student eligibility data
+Eligibility --> Registration : 3.6b: Return eligibility result and reason
+
+Registration --> Portal : 3.7b [requirements not met]: Reject with reason
+Portal --> Student : 3.8b [requirements not met]: Explain unmet requirement
+
+Registration --> Records : 3.7c [requirements met]: Atomically recheck registration period and capacity;\ncreate enrolment and reserve one seat
+Records --> Registration : 3.8c [course full or period closed]: Do not create enrolment
+Registration --> Portal : 3.9c [course full or period closed]: Reject registration
+Portal --> Student : 3.10c [course full or period closed]: Show registration failure
+
+Records --> Registration : 3.8d [registration succeeds]: Confirm enrolment and reserved seat
+Registration --> Portal : 3.9d [registration succeeds]: Return enrolment details
+Portal --> Student : 3.10d [registration succeeds]: Show confirmation
+
+
+@enduml
