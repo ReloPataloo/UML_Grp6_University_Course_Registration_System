@@ -1,0 +1,57 @@
+@startuml
+title Student Course Registration - Sequence Diagram
+autonumber
+
+actor Student
+participant "Registration Portal" as Portal
+participant "Course Registration Service" as Registration
+participant "Eligibility Checker" as Eligibility
+participant "Course and Enrolment Records" as Records
+
+note over Student, Portal
+  Precondition: The student's identity has been verified by the
+  external University Identity Service before this use case begins.
+end note
+
+Student -> Portal: Browse available courses for current semester
+Portal -> Records: Find available course offerings
+Records --> Portal: Available offerings
+Portal --> Student: Show available courses
+
+Student -> Portal: Select course offering
+Portal -> Records: Get course details and registration information
+Records --> Portal: Course details, capacity, prerequisites,\nand programme rules
+Portal --> Student: Show course details and requirements
+
+Student -> Portal: Confirm registration request
+Portal -> Registration: Register(student, offering)
+
+Registration -> Records: Check for existing enrolment
+Records --> Registration: Existing enrolment status
+alt Already enrolled
+  Registration --> Portal: Reject registration (already enrolled)
+  Portal --> Student: Show duplicate-enrolment message
+else Not already enrolled
+  Registration -> Eligibility: Check prerequisites and programme rules
+  Eligibility -> Records: Get student programme and prerequisite data
+  Records --> Eligibility: Student eligibility data
+  Eligibility --> Registration: Eligibility result and reason
+
+  alt Requirements not met
+    Registration --> Portal: Reject registration (reason)
+    Portal --> Student: Explain unmet requirement
+  else Requirements met
+    Registration -> Records: Atomically recheck registration period and capacity;\ncreate enrolment and reserve one seat
+    alt Course full or registration period closed
+      Records --> Registration: Registration not created
+      Registration --> Portal: Reject registration (course full or period closed)
+      Portal --> Student: Show registration failure
+    else Registration created
+      Records --> Registration: Enrolment confirmed; seat reserved
+      Registration --> Portal: Registration successful (enrolment details)
+      Portal --> Student: Show confirmation
+    end
+  end
+end
+
+@enduml

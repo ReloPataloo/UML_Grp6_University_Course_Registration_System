@@ -1,0 +1,37 @@
+@startuml
+title UC02 - Snapshot After Successful Enrolment
+left to right direction
+skinparam linetype polyline
+skinparam nodesep 60
+skinparam ranksep 70
+
+object "student1 : Student" as Student {
+  studentId = "S-1042"
+  identityVerified = true
+  programme = "Computer Science"
+}
+
+object "offering1 : CourseOffering" as Offering {
+  courseCode = "CS101"
+  semester = "Current semester"
+  capacity = 30
+  enrolledCount = 25
+  availableSeats = 5
+  registrationPeriod = "Open"
+}
+
+object "enrolment1 : Enrolment" as Enrolment {
+  status = "Confirmed"
+  seatReserved = true
+}
+
+Student -- Enrolment : has
+Enrolment -- Offering : is for
+
+note bottom of Offering
+  Example snapshot immediately after the atomic
+  enrolment-and-seat-reservation operation.
+  The capacity values are illustrative.
+end note
+
+@enduml
