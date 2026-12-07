@@ -1,0 +1,96 @@
+@startuml
+title Shared Class Diagram – University Course Administration (Simplified)
+
+skinparam classAttributeIconSize 0
+hide circle
+
+package "University Course Registration System" {
+
+  class StudyAdministrator {
+    + createCourse()
+    + closeInscriptions()
+    + revokeAccess()
+    + deleteProfile()
+  }
+
+  class Teacher {
+    - teacherId
+    - accessStatus
+  }
+
+  class TeacherProfile {
+    - profileId
+    - status
+  }
+
+  class AuthenticationCredential {
+    - credentialId
+    - active
+  }
+
+  class Student {
+    - studentId
+  }
+
+  class Course {
+    - courseCode
+    - status
+    - inscriptionStatus
+    - maxCapacity
+    + suspend()
+    + closeInscriptions()
+  }
+
+  class Semester {
+    - semesterId
+  }
+
+  class Enrollment {
+    - enrollmentId
+    - status
+  }
+
+  class DepartureRequest {
+    - requestId
+    - status
+  }
+
+  class AuditRecord {
+    - auditId
+  }
+
+  class PlanningService {
+    + closeInscriptions()
+  }
+}
+
+package "External Services" {
+  class UniversityIdentityService <<external>> {
+    + verifyIdentity()
+    + grantAccess()
+    + revokeAccess()
+  }
+}
+
+' Relationships
+StudyAdministrator --> Course : manages
+StudyAdministrator --> DepartureRequest : processes
+StudyAdministrator --> AuditRecord : creates
+StudyAdministrator --> AuthenticationCredential : updates
+
+Teacher --> TeacherProfile
+Teacher --> AuthenticationCredential
+Teacher --> DepartureRequest
+
+Course --> Semester
+Course --> Teacher : assigned to
+Course --> Enrollment
+
+Student --> Enrollment
+
+PlanningService --> Course : closes inscriptions
+
+UniversityIdentityService --> Student : verifies
+UniversityIdentityService --> Teacher : authorises
+
+@enduml
