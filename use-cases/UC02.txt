@@ -1,0 +1,79 @@
+UC-02: Register for a Course
+
+Use Case ID: UC-02
+
+Use Case Name: Register for a Course
+
+Primary Actor: Student
+
+Goal: Enroll in a course for the current semester.
+
+Supporting Actors: External University Identity Service 
+
+System Boundary: University Course Registration System
+
+Trigger: The student chooses to register for a course.
+
+Preconditions:
+
+The student's identity has been verified by the external university identity service.
+The registration period is open.
+The student is eligible to use the registration system.
+
+Main Success Scenario:
+
+1. The student browses the courses available for the current semester.
+2. The student selects a course.
+3. The system displays the course information, remaining capacity, prerequisites, and applicable programme rules.
+4. The system checks that the student is not already enrolled in the course.
+5. The system checks that the student meets the course prerequisites and programme rules.
+6. The student confirms the registration request.
+7. The system rechecks eligibility and course capacity, then records the enrollment and reserves a seat as one operation.
+8. The system displays a registration confirmation.
+
+Alternative Scenario A1: Course Full
+
+At step 7, no seats remain when the system rechecks capacity.
+8. The system informs the student that the course is full and does not create an enrollment.
+The use case ends unsuccessfully.
+
+Alternative Scenario A2: Prerequisites or Programme Rules Not Met
+
+At step 5, the student does not meet one or more prerequisites or programme rules.
+6. The system explains which requirement was not met and does not create an enrollment.
+The use case ends unsuccessfully.
+
+Alternative Scenario A3: Already Enrolled
+
+At step 4, the student is already enrolled in the course.
+5. The system informs the student and does not create a duplicate enrollment.
+The use case ends unsuccessfully.
+
+Success Postconditions:
+
+The student is enrolled in the course.
+The course appears in the student's current enrolments.
+One seat is reserved for the student.
+
+Failure Postconditions:
+
+No new enrollment is created.
+No seat is reserved or removed from the course's available capacity.
+
+Business Rules and Invariants:
+
+A student cannot be enrolled more than once in the same course.
+An enrollment is permitted only while the registration period is open and the student meets the course prerequisites and programme rules.
+Course capacity must not be exceeded; checking capacity and recording an enrollment must not allow concurrent requests to overbook the course.
+
+Assumptions:
+
+Course capacity, prerequisites, and programme rules are maintained by authorized staff before registration opens.
+The external university identity service is responsible for authenticating the student; this use case starts after identity verification.
+The current semester is determined by the system.
+
+Open Questions:
+
+Can students join a waitlist when a course is full?
+Can administrators approve an exception when a student does not meet a prerequisite or programme rule?
+Can a student register for a course outside their programme?
