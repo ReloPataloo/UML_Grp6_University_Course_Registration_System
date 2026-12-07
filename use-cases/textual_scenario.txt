@@ -61,47 +61,50 @@ Open question :
 
 -------------------------------------------------------------------
 
-USE CASE 4 :
+USE CASE 4 : Close inscriptions
 
-Actor goal: Student enrolls in a course without timetable conflict
-Actors : Student & Study Administrator  
+Actor goal: Study Administrator closes inscriptions for a course
+Actors : Study Administrator & Planning Service (supporting: Student)
 
-A student enrolls a course. The planning service will check if there arren't any conflict with other enrolled courses.
-If there is no conflict, the student is, according to the capacity, added to the list of enrolled students.
-If there is a conflict with another course, the enrollment won't happend. The planning service will notify the user that there is a conflict.
+The Study Administrator closes inscriptions for a course. The Planning Service checks that the course exists and that inscriptions are still open.
+If inscriptions are open, the Planning Service closes them. New students can no longer enroll in the course. Existing enrolled students are kept.
+If inscriptions are already closed or the course does not exist, the closure does not happen. The Planning Service notifies the Study Administrator.
 
-Trigger: Student requests enrollment in a course
-System boundary: School course-administration system, student-profile databas
+Trigger: Study Administrator requests to close inscriptions for a course
+System boundary: School course-administration system, course catalogue, enrolled-students database
 
 Preconditions:
-1. Student is authenticated and eligible to enroll.
-2. Requested course exists and enrollment is open.
-3. Student’s current enrolled courses are known to the Planning Service.
+1. Study Administrator is authenticated and authorized.
+2. Requested course exists.
+3. Inscriptions for the course are open.
 
 Main success scenario:
-1. Student requests enrollment in a course.
-2. Planning Service checks for timetable conflict with the Student’s other enrolled courses.
-3. No conflict is found; Planning Service checks course capacity.
-4. Capacity is available; Student is added to the list of enrolled students.
-5. System confirms enrollment and notifies the Student.
+1. Study Administrator requests to close inscriptions for a course.
+2. Planning Service checks that the course exists and inscriptions are open.
+3. Planning Service closes inscriptions for the course.
+4. System rejects any new enrollment request for the course.
+5. System confirms closure and records it.
 
 Alternative/failure scenarios:
-- 2a. Conflict found: Planning Service does not enroll the Student and notifies the Student of the conflict; UC ends in failure.
-- 3a. Course full: Planning Service does not enroll the Student and notifies the Student that capacity is full; UC ends in failure.
+- 2a. Course not found: Planning Service does not close inscriptions and notifies the Study Administrator; UC ends in failure.
+- 2b. Inscriptions already closed: Planning Service does not change anything and notifies the Study Administrator; UC ends in failure.
+- 3a. Closure fails: Inscriptions remain open; Planning Service notifies the Study Administrator and logs the failure.
 
 Success postconditions:
-1. Student is enrolled in the requested course.
-2. No timetable conflict exists and capacity is not exceeded.
-3. Enrollment change is recorded and Student is notified.
+1. Inscriptions for the course are closed.
+2. No new student can enroll in the course.
+3. Existing enrolled students are unchanged.
+4. Closure is recorded and Study Administrator is notified.
 
 Failure postconditions:
-1. Student is not enrolled in the requested course.
-2. Conflict/capacity failure is notified and logged.
+1. Inscriptions remain unchanged.
+2. Failure is notified and logged.
 
 Invariants or rules:
-1. A Student must not be enrolled in two conflicting courses.
-2. Course capacity must not be exceeded.
-3. Only the Study Administrator performs course replacement changes.
+1. Only the Study Administrator closes inscriptions.
+2. A course with closed inscriptions must not accept new enrollments.
+3. Closing inscriptions must not remove existing enrolled students.
+4. Course capacity must not be exceeded.
 
-Assumptions : “Capacity” means maximum number of enrolled students.
-Open questions : Is there a waitlist when a course is full?
+Assumptions : “Close inscriptions” means stop accepting new enrollments for the course.
+Open questions : What happens to pending enrollment requests or waitlists when inscriptions are closed?
