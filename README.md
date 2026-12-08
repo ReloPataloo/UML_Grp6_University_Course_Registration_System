@@ -273,7 +273,7 @@ The review also identifies an evidence limitation: the Java trace is structural 
 
 | Path | Purpose |
 |---|---|
-| [README.md](./README.md) | Project overview and oral presentation guide |
+| [README.md](./README.md) | Project overview |
 | [use-cases/](./use-cases/) | Textual use cases and the use-case diagram |
 | [model/shared_model.puml](./model/shared_model.puml) | Integrated team class diagram |
 | [slices/memberA/](./slices/memberA/) | UC-02 sequence, communication, object, and Java views |
